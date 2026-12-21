@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>이사했어요</title>
+<style>body{font-family:-apple-system,sans-serif;background:#0f172a;color:#e2e8f0;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center}a{color:#93c5fd}</style>
+</head><body><div><h2>📦 이사했어요</h2><p>새 주소로 넘어가는 중…</p><p><a id="go" href="https://clievej-world-history-map.pages.dev/">안 넘어가면 여기를 누르세요</a></p>
+<p><small>새 주소에서 <b>홈 화면에 추가</b>하고, 옛 아이콘은 지워 주세요.</small></p></div>
+<script>
+// 옛 주소(github.io)와 같은 출처라 이 기기에 저장된 값을 읽을 수 있다 → 새 주소로 넘긴다(# 뒤라 서버로 안 감).
+(function () {
+  var NEW = 'https://clievej-world-history-map.pages.dev/', PREFIXES = ["world-history-map"];
+  var out = {};
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (PREFIXES.some(function (p) { return k === p || k.indexOf(p) === 0; })) out[k] = localStorage.getItem(k);
+    }
+  } catch (e) {}
+  // 옛 서비스워커가 옛 화면을 계속 보여주지 않도록 해제
+  try { navigator.serviceWorker && navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { if (r.scope.indexOf(location.pathname) >= 0) r.unregister(); }); }); } catch (e) {}
+  var url = NEW;
+  var keys = Object.keys(out);
+  if (keys.length) {
+    var payload = btoa(unescape(encodeURIComponent(JSON.stringify(out))));
+    if (payload.length < 1500000) url = NEW + '#cfmig=' + payload;   // 너무 크면(긴 캐시) 넘기지 않음 — 서버 데이터는 새 주소에서 다시 받음
+  }
+  document.getElementById('go').href = url;
+  setTimeout(function () { location.replace(url); }, 600);
+})();
+</script></body></html>
