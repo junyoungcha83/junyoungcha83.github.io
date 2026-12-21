@@ -18,11 +18,11 @@
   // 옛 서비스워커가 옛 화면을 계속 보여주지 않도록 해제
   try { navigator.serviceWorker && navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { if (r.scope.indexOf(location.pathname) >= 0) r.unregister(); }); }); } catch (e) {}
   var url = NEW;
-  var keys = Object.keys(out);
-  if (keys.length) {
-    var payload = btoa(unescape(encodeURIComponent(JSON.stringify(out))));
-    if (payload.length < 1500000) url = NEW + '#cfmig=' + payload;   // 너무 크면(긴 캐시) 넘기지 않음 — 서버 데이터는 새 주소에서 다시 받음
-  }
+  // 작은 값(비번·설정)부터 담고, 큰 캐시는 한도 안에서만 — 서버 데이터는 새 주소에서 다시 받음
+  var keys = Object.keys(out).sort(function (a, b) { return out[a].length - out[b].length; });
+  var pick = {}, size = 0;
+  keys.forEach(function (k) { var n = out[k].length * 1.5 + k.length + 8; if (size + n < 1000000) { pick[k] = out[k]; size += n; } });
+  if (Object.keys(pick).length) url = NEW + '#cfmig=' + btoa(unescape(encodeURIComponent(JSON.stringify(pick))));
   document.getElementById('go').href = url;
   setTimeout(function () { location.replace(url); }, 600);
 })();
